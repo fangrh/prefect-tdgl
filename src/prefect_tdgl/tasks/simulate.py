@@ -1,12 +1,15 @@
 """Prefect task: simulate a single Je value."""
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import numpy as np
 from prefect import get_run_logger, task
 
 from prefect_tdgl.utils import update_manifest
+
+logger = logging.getLogger(__name__)
 
 
 @task(name="simulate_je", retries=3, retry_delay_seconds=10)
@@ -20,8 +23,12 @@ def simulate_je(
     dt: float = 0.01,
 ) -> np.ndarray:
     """Run a single Je simulation step."""
-    logger = get_run_logger()
-    logger.info(f"Starting Je={je_value:.2e} with {solver}")
+    try:
+        run_logger = get_run_logger()
+        run_logger.info(f"Starting Je={je_value:.2e} with {solver}")
+    except Exception:
+        # Fallback to standard logger when called without Prefect context
+        logger.info(f"Starting Je={je_value:.2e} with {solver}")
 
     update_manifest(run_dir, completed_je=je_value, status="running")
 
@@ -36,7 +43,10 @@ def simulate_je(
     else:
         raise ValueError(f"Unknown solver: {solver}")
 
-    logger.info(f"Completed Je={je_value:.2e}")
+    try:
+        run_logger.info(f"Completed Je={je_value:.2e}")
+    except Exception:
+        logger.info(f"Completed Je={je_value:.2e}")
     return final_state
 
 

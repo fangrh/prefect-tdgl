@@ -1,0 +1,10 @@
+[submodule "py-tdgl"]
+	path = py-tdgl
+	url = git@github.com:fangrh/py-tdgl.git
+	branch = prefect-tdgl
+[submodule "cpp-tdgl"]
+	path = cpp-tdgl
+	url = git@github.com:fangrh/cpp-tdgl.git
+[submodule "tdgl-viewer-rust"]
+	path = tdgl-viewer-rust
+	url = git@github.com:fangrh/tdgl-viewer-rust.git
